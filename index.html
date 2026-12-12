@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Antigravity Sync Portal</title>
+<style>
+  :root { --bg:#0b1120; --panel:#111827; --border:#1f2937; --text:#e5e7eb; --muted:#9ca3af; --accent:#38bdf8; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:18px;
+    background:radial-gradient(circle at top, #172554 0%, var(--bg) 55%); color:var(--text);
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  .card { width:100%; max-width:390px; background:var(--panel); border:1px solid var(--border);
+    border-radius:16px; padding:26px 22px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.45); }
+  h1 { margin:0 0 8px; font-size:20px; }
+  p { margin:0 0 18px; font-size:14px; color:var(--muted); line-height:1.5; }
+  .spinner { width:34px; height:34px; border:3px solid #1e293b; border-top-color:var(--accent);
+    border-radius:50%; margin:0 auto 16px; animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .btn { display:inline-block; width:100%; padding:12px 16px; border-radius:10px; border:0;
+    background:var(--accent); color:#082f49; font-size:15px; font-weight:700; text-decoration:none; cursor:pointer; }
+  .meta { margin-top:14px; font-size:12px; color:#64748b; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div id="spin" class="spinner"></div>
+    <h1>Antigravity Sync</h1>
+    <p id="msg">Đang kết nối tới máy tính của bạn...</p>
+    <a id="goBtn" class="btn" style="display:none" href="#">Mở trang đăng nhập</a>
+    <button id="retryBtn" class="btn" style="display:none;margin-top:8px;background:#1e293b;color:#e5e7eb" onclick="connect()">Thử lại</button>
+    <div id="meta" class="meta"></div>
+  </div>
+<script>
+async function connect() {
+  const msg = document.getElementById('msg');
+  const spin = document.getElementById('spin');
+  const goBtn = document.getElementById('goBtn');
+  const retryBtn = document.getElementById('retryBtn');
+  const meta = document.getElementById('meta');
+  spin.style.display = 'block';
+  goBtn.style.display = 'none';
+  retryBtn.style.display = 'none';
+  msg.textContent = 'Đang lấy địa chỉ kết nối mới nhất...';
+  try {
+    const res = await fetch('./live.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('Không đọc được cấu hình');
+    const data = await res.json();
+    if (!data.url || !data.url.startsWith('https://')) {
+      throw new Error('Máy tính chưa bật Link Online');
+    }
+    if (data.updated_at) meta.textContent = 'Cập nhật lúc: ' + data.updated_at;
+    msg.textContent = 'Đang chuyển tới trang đăng nhập...';
+    goBtn.href = data.url;
+    goBtn.style.display = 'inline-block';
+    window.location.replace(data.url);
+  } catch (err) {
+    spin.style.display = 'none';
+    msg.textContent = err.message || 'Không thể kết nối tới máy tính. Hãy kiểm tra máy tính đã bật Mo-Link-Online.cmd chưa.';
+    retryBtn.style.display = 'inline-block';
+  }
+}
+connect();
+</script>
+</body>
+</html>
